@@ -8,7 +8,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from custom_components.wirepod.api import WirePodAuthError, WirePodClient, WirePodError
+from custom_components.wallyos.api import WirePodAuthError, WirePodClient, WirePodError
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 URL = "http://wirepod.local:8080/api-ha"

@@ -4,7 +4,7 @@ announce:
       required: true
       selector:
         device:
-          integration: wirepod
+          integration: wallyos
           multiple: true
     message:
       required: true

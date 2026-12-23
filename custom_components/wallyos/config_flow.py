@@ -25,7 +25,6 @@ class WirePodConfigFlow(ConfigFlow, domain=DOMAIN):
         """Start a flow."""
         self._host: str | None = None
         self._port: int = DEFAULT_PORT
-        self._name = "wire-pod"
 
     async def _check(self, host: str, port: int, key: str) -> dict[str, Any]:
         client = WirePodClient(async_get_clientsession(self.hass), host, port, key)
@@ -96,7 +95,7 @@ class WirePodConfigFlow(ConfigFlow, domain=DOMAIN):
                     }
                 )
                 return self.async_create_entry(
-                    title=info.get("name") or self._name,
+                    title=f"WallyOS ({self._host})",
                     data={CONF_HOST: self._host, CONF_PORT: self._port, CONF_KEY: key},
                 )
         return self.async_show_form(

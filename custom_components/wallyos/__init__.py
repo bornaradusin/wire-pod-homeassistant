@@ -35,7 +35,7 @@ ANNOUNCE_SCHEMA = vol.Schema(
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the wirepod.announce action."""
+    """Register the wallyos.announce action."""
 
     async def announce(call: ServiceCall) -> None:
         dev_reg = dr.async_get(hass)

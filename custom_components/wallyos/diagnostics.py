@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_KEY
 from .coordinator import WirePodConfigEntry
 
-TO_REDACT = {CONF_KEY, CONF_HOST, "ip", "id", "unique_id"}
+TO_REDACT = {CONF_KEY, CONF_HOST, "ip", "id", "unique_id", "title"}
 
 
 async def async_get_config_entry_diagnostics(

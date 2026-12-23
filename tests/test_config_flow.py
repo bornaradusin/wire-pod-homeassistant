@@ -14,8 +14,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
-from custom_components.wirepod.api import WirePodAuthError, WirePodError
-from custom_components.wirepod.const import CONF_KEY, DOMAIN
+from custom_components.wallyos.api import WirePodAuthError, WirePodError
+from custom_components.wallyos.const import CONF_KEY, DOMAIN
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from .conftest import SERVER_ID
@@ -25,7 +25,7 @@ from .conftest import SERVER_ID
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Flows here don't set up the integration itself."""
     with patch(
-        "custom_components.wirepod.async_setup_entry", return_value=True
+        "custom_components.wallyos.async_setup_entry", return_value=True
     ) as mock:
         yield mock
 
@@ -56,7 +56,7 @@ async def test_user_flow(hass: HomeAssistant, mock_client: MagicMock) -> None:
         result["flow_id"], {CONF_KEY: " wp_secret "}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "wire-pod"
+    assert result["title"] == "WallyOS (192.168.1.112)"
     assert result["data"] == {
         CONF_HOST: "192.168.1.112",
         CONF_PORT: 8080,

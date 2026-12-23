@@ -28,8 +28,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 
-from custom_components.wirepod.api import WirePodAuthError, WirePodError
-from custom_components.wirepod.const import DOMAIN, EVENT_BUTTON
+from custom_components.wallyos.api import WirePodAuthError, WirePodError
+from custom_components.wallyos.const import DOMAIN, EVENT_BUTTON
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_capture_events,
@@ -55,7 +55,16 @@ async def test_setup_and_entities(
     assert config_entry.state is ConfigEntryState.LOADED
     assert hass.states.get(f"sensor.{PREFIX}_battery").state == "80"
     assert hass.states.get(f"sensor.{PREFIX}_battery_voltage").state == "4.0"
-    assert hass.states.get(f"sensor.{PREFIX}_temperature").state == "41.0"
+    battery_temp = hass.states.get(f"sensor.{PREFIX}_battery_temperature")
+    assert battery_temp.state == "41.0"
+    assert battery_temp.attributes["friendly_name"] == "Vector-A1B2 Battery temperature"
+    cpu_temp = hass.states.get(f"sensor.{PREFIX}_cpu_temperature")
+    assert cpu_temp.state == "55.5"
+    assert cpu_temp.attributes["unit_of_measurement"] == "°C"
+    assert cpu_temp.attributes["device_class"] == "temperature"
+    assert cpu_temp.attributes["state_class"] == "measurement"
+    # no head temperature reported: no entity
+    assert hass.states.get(f"sensor.{PREFIX}_head_temperature") is None
     assert hass.states.get(f"binary_sensor.{PREFIX}_charging").state == STATE_ON
     assert hass.states.get(f"binary_sensor.{PREFIX}_on_charger").state == STATE_ON
     assert hass.states.get(f"binary_sensor.{PREFIX}_asleep").state == STATE_OFF
@@ -135,7 +144,7 @@ async def test_notify(
 async def test_announce_action(
     hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
 ) -> None:
-    """wirepod.announce sends to the chosen robots, with urgent."""
+    """wallyos.announce sends to the chosen robots, with urgent."""
     await setup(hass, config_entry)
     device = dr.async_get(hass).async_get_device_by_identifier(
         (DOMAIN, SERIAL), config_entry.entry_id
@@ -301,3 +310,18 @@ async def test_only_robot_devices(
     assert [d.id for d in devices] == [robot_before.id]
     assert devices[0].configuration_url == "http://192.168.1.112:8080/#robot/" + SERIAL
     assert hass.states.get(f"sensor.{PREFIX}_battery").state == "80"
+
+
+async def test_head_temperature_added_when_reported(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """The head temperature sensor appears once the robot reports it."""
+    await setup(hass, config_entry)
+    assert hass.states.get(f"sensor.{PREFIX}_head_temperature") is None
+    coordinator = config_entry.runtime_data
+    pushed = dict(state()[SERIAL], head_temperature_c=38.5)
+    coordinator._handle_event("state", {"serial": SERIAL, "state": pushed})
+    await hass.async_block_till_done()
+    head = hass.states.get(f"sensor.{PREFIX}_head_temperature")
+    assert head.state == "38.5"
+    assert head.attributes["friendly_name"] == "Vector-A1B2 Head temperature"

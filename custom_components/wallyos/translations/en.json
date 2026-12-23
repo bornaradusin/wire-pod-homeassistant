@@ -1,10 +1,10 @@
 {
   "config": {
-    "flow_title": "wire-pod ({host})",
+    "flow_title": "WallyOS ({host})",
     "step": {
       "user": {
-        "title": "Connect to wire-pod",
-        "description": "The address of the computer that runs wire-pod.",
+        "title": "WallyOS",
+        "description": "Connects your Vector robots through wire-pod (works best with WallyOS). Enter the address of the computer that runs wire-pod.",
         "data": {
           "host": "Host",
           "port": "Port"
@@ -79,7 +79,9 @@
     "sensor": {
       "battery": { "name": "Battery" },
       "battery_voltage": { "name": "Battery voltage" },
-      "temperature": { "name": "Temperature" }
+      "battery_temperature": { "name": "Battery temperature" },
+      "cpu_temperature": { "name": "CPU temperature" },
+      "head_temperature": { "name": "Head temperature" }
     }
   },
   "exceptions": {

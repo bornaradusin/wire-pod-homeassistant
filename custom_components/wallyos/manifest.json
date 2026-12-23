@@ -1,6 +1,6 @@
 {
-  "domain": "wirepod",
-  "name": "wire-pod",
+  "domain": "wallyos",
+  "name": "WallyOS",
   "categories": ["messaging_notifications", "sensors"],
   "codeowners": ["@bornaradusin"],
   "config_flow": true,
@@ -11,6 +11,6 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/bornaradusin/wire-pod-homeassistant/issues",
   "requirements": [],
-  "version": "1.0.1",
+  "version": "1.1.0",
   "zeroconf": ["_wirepod._tcp.local."]
 }

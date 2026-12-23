@@ -1,8 +1,8 @@
-# wire-pod for Home Assistant
+# WallyOS for Home Assistant
 
-Send messages and announcements to your Vector robots, see their battery and sensors, and change their back button and back lights from Home Assistant. It talks to [wire-pod](https://github.com/kercre123/wire-pod), the server that runs Vector's voice and connection on your own network.
+Messages, announcements, sensors, back button and back lights for Vector robots in Home Assistant. Needs [wire-pod](https://github.com/kercre123/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
 
-Works with any Vector on wire-pod. Works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later, which adds the screen messages, the back-button options, the light packs and the asleep and temperature sensors.
+WallyOS adds the screen messages, the back-button options, the light packs and the asleep and temperature sensors. Vectors on other firmware work too, with messages spoken aloud and the battery sensors.
 
 ## Requirements
 
@@ -11,17 +11,19 @@ Works with any Vector on wire-pod. Works best with [WallyOS](https://github.com/
 
 ## Install
 
-**Marketplace:** add this repository as a custom repository (category Integration), install **wire-pod**, then restart Home Assistant.
+**Marketplace:** add this repository as a custom repository (category Integration), install **WallyOS**, then restart Home Assistant.
 
-**By hand:** copy `custom_components/wirepod` into your Home Assistant `config/custom_components/` folder and restart Home Assistant.
+**By hand:** copy `custom_components/wallyos` into your Home Assistant `config/custom_components/` folder and restart Home Assistant.
 
 ## Set up
 
 1. On wire-pod's page, open **Home Assistant** and press **Make a key**. Copy the key; it is shown once.
-2. In Home Assistant, go to **Settings → Devices & services**. wire-pod is usually found by itself; press **Add**. If it isn't, press **Add integration**, search for **wire-pod** and enter its address (port 8080).
+2. In Home Assistant, go to **Settings → Devices & services**. WallyOS usually finds wire-pod by itself; press **Add**. If it doesn't, press **Add integration**, search for **WallyOS** and enter wire-pod's address (port 8080).
 3. Paste the access key.
 
 Each robot becomes a device. New robots appear by themselves, and robots removed from wire-pod are removed here too.
+
+Upgrading from 1.0.x (named wire-pod): the integration's id changed. Delete the old wire-pod integration under **Settings → Devices & services**, remove `custom_components/wirepod`, restart, then add WallyOS. Automations that use `wirepod.announce` or `wirepod_button_pressed` need the new names.
 
 To remove the integration, delete it under **Settings → Devices & services**, then remove the key on wire-pod's Home Assistant page.
 
@@ -32,21 +34,23 @@ To remove the integration, delete it under **Settings → Devices & services**, 
 | Message (notify) | Shows the text on his screen (WallyOS), or he says it. |
 | Announcement (notify) | He says "Announcement from Home Assistant" and the text. |
 | Battery, Battery voltage | Battery level (from the voltage) and the voltage itself. |
-| Temperature | Battery temperature (WallyOS). |
+| Battery temperature | Battery temperature (WallyOS). |
+| CPU temperature | Temperature of the robot's processor, the hottest of its sensors (WallyOS 1.3.4 or later). |
+| Head temperature | Temperature in the robot's head. Added once the robot reports it (WallyOS). |
 | Charging, On charger | From the robot, updated live. |
 | Asleep | While he sleeps (WallyOS). |
 | Touched, Picked up | Live, while he is touched or held. |
 | Back button (select) | What one press does: Listen, Home Assistant action, Mute, or Time and weather (WallyOS). |
 | Back lights (select) | The light pack: WallyOS, Anki, WireOS, Viccyware, purplOS, redOS, RainbOS, ClaudOS or Custom (WallyOS). |
 
-The Home Assistant action for the back button is chosen on wire-pod's robot page (Button & lights). wire-pod lists your scripts, scenes and switches; a press runs the script or scene, or toggles the switch. Each press also fires the event `wirepod_button_pressed` with the robot's serial, for your own automations.
+The Home Assistant action for the back button is chosen on wire-pod's robot page (Button & lights). wire-pod lists your scripts, scenes and switches; a press runs the script or scene, or toggles the switch. Each press also fires the event `wallyos_button_pressed` with the robot's serial, for your own automations.
 
 The colours and patterns for **Custom** are set on wire-pod's robot page.
 
-### Action: wirepod.announce
+### Action: wallyos.announce
 
 ```yaml
-action: wirepod.announce
+action: wallyos.announce
 data:
   device_id: <robot device>
   message: Dinner is ready

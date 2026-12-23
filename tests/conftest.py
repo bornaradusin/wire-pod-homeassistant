@@ -11,7 +11,7 @@ import pytest
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 
-from custom_components.wirepod.const import CONF_KEY, DOMAIN
+from custom_components.wallyos.const import CONF_KEY, DOMAIN
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 SERIAL = "00e20145"
@@ -49,6 +49,7 @@ def state() -> dict[str, dict[str, Any]]:
             "touched": False,
             "picked_up": False,
             "temperature_c": 41.0,
+            "cpu_temperature_c": 55.5,
         }
     }
 
@@ -105,9 +106,9 @@ def mock_client() -> Generator[MagicMock]:
     client.set_actions = AsyncMock(return_value=None)
     client.events = FakeEvents()
     with (
-        patch("custom_components.wirepod.WirePodClient", return_value=client),
+        patch("custom_components.wallyos.WirePodClient", return_value=client),
         patch(
-            "custom_components.wirepod.config_flow.WirePodClient", return_value=client
+            "custom_components.wallyos.config_flow.WirePodClient", return_value=client
         ),
     ):
         yield client
@@ -118,7 +119,7 @@ def config_entry() -> MockConfigEntry:
     """A set-up wire-pod."""
     return MockConfigEntry(
         domain=DOMAIN,
-        title="wire-pod",
+        title="WallyOS (192.168.1.112)",
         unique_id=SERVER_ID,
         data={CONF_HOST: "192.168.1.112", CONF_PORT: 8080, CONF_KEY: "wp_secret"},
     )

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 from homeassistant.core import HomeAssistant
 
-from custom_components.wirepod.diagnostics import async_get_config_entry_diagnostics
+from custom_components.wallyos.diagnostics import async_get_config_entry_diagnostics
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 

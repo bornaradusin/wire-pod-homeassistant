@@ -1,4 +1,4 @@
-"""Battery, voltage and temperature sensors."""
+"""Battery, voltage, battery temperature and CPU temperature sensors."""
 
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ class WirePodSensorDescription(SensorEntityDescription):
     """A robot sensor."""
 
     value: Callable[[dict[str, Any]], Any]
+    # added only once the robot has reported it (not every robot has it)
+    only_when_reported: bool = False
 
 
 SENSORS = (
@@ -46,12 +48,29 @@ SENSORS = (
         value=lambda s: s.get("battery_volts"),
     ),
     WirePodSensorDescription(
-        key="temperature",
+        key="battery_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
         value=lambda s: s.get("temperature_c"),
+    ),
+    WirePodSensorDescription(
+        key="cpu_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value=lambda s: s.get("cpu_temperature_c"),
+    ),
+    WirePodSensorDescription(
+        key="head_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value=lambda s: s.get("head_temperature_c"),
+        only_when_reported=True,
     ),
 )
 
@@ -63,15 +82,22 @@ async def async_setup_entry(
 ) -> None:
     """Add sensors for every robot, now and when new robots appear."""
     coordinator = entry.runtime_data
-    known: set[str] = set()
+    known: set[tuple[str, str]] = set()
 
     @callback
     def add_new() -> None:
-        new = [s for s in coordinator.data.robots if s not in known]
-        known.update(new)
-        async_add_entities(
-            WirePodSensor(coordinator, serial, d) for serial in new for d in SENSORS
-        )
+        new: list[WirePodSensor] = []
+        for serial in coordinator.data.robots:
+            state = coordinator.data.state.get(serial, {})
+            for d in SENSORS:
+                if (serial, d.key) in known:
+                    continue
+                if d.only_when_reported and d.value(state) is None:
+                    continue
+                known.add((serial, d.key))
+                new.append(WirePodSensor(coordinator, serial, d))
+        if new:
+            async_add_entities(new)
 
     add_new()
     entry.async_on_unload(coordinator.async_add_listener(add_new))
