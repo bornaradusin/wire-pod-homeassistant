@@ -9,7 +9,7 @@ import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -56,6 +56,11 @@ class WirePodCoordinator(DataUpdateCoordinator[WirePodData]):
         self.server_info: dict[str, Any] = {}
         self._actions_sent: list[dict[str, str]] | None = None
         self._actions_task: asyncio.TimerHandle | None = None
+
+    def robot_page(self, serial: str) -> str:
+        """The robot's page on wire-pod."""
+        data = self.config_entry.data
+        return f"http://{data[CONF_HOST]}:{data[CONF_PORT]}/#robot/{serial}"
 
     async def _async_setup(self) -> None:
         try:

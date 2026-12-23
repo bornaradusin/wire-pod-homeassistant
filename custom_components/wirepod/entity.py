@@ -30,6 +30,7 @@ class WirePodEntity(CoordinatorEntity[WirePodCoordinator]):
             model="Vector",
             serial_number=serial,
             sw_version=robot.get("version") or None,
+            configuration_url=coordinator.robot_page(serial),
         )
 
     @property

@@ -86,15 +86,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: WirePodConfigEntry) -> b
     coordinator = WirePodCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
-        name=entry.title,
-        manufacturer="wire-pod",
-        model="wire-pod server",
-        sw_version=coordinator.server_info.get("version") or None,
-        configuration_url=f"http://{entry.data[CONF_HOST]}:{entry.data[CONF_PORT]}/",
-    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_create_background_task(
         hass, coordinator.async_listen(), f"{DOMAIN}_events_{entry.entry_id}"
@@ -103,13 +94,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: WirePodConfigEntry) -> b
 
     @callback
     def sync_robot_devices() -> None:
-        """Remove robots that wire-pod no longer knows; keep software versions current."""
+        """Remove robots that wire-pod no longer knows; keep software versions current.
+
+        Also removes the empty wire-pod server device that version 1.0.0 created.
+        """
         dev_reg = dr.async_get(hass)
         hub = entry.unique_id or entry.entry_id
         robots = coordinator.data.robots
         for device in dr.async_entries_for_config_entry(dev_reg, entry.entry_id):
             serials = {i[1] for i in device.identifiers if i[0] == DOMAIN}
             if hub in serials:
+                dev_reg.async_update_device(
+                    device.id, remove_config_entry_id=entry.entry_id
+                )
                 continue
             known = serials & set(robots)
             if not known:

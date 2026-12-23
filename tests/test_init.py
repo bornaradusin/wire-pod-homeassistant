@@ -36,7 +36,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from .conftest import SERIAL, robots, state
+from .conftest import SERIAL, SERVER_ID, robots, state
 
 PREFIX = "vector_a1b2"
 
@@ -276,3 +276,28 @@ async def test_robot_version_updated(
         (DOMAIN, SERIAL), config_entry.entry_id
     )
     assert device.sw_version == "WallyOS 1.3.5"
+
+
+async def test_only_robot_devices(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Only robots become devices; the old empty wire-pod device is removed."""
+    config_entry.add_to_hass(hass)
+    dev_reg = dr.async_get(hass)
+    old_hub = dev_reg.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, SERVER_ID)},
+        name="wire-pod",
+    )
+    robot_before = dev_reg.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, SERIAL)},
+        name="Vector-A1B2",
+    )
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert dev_reg.async_get(old_hub.id) is None
+    devices = dr.async_entries_for_config_entry(dev_reg, config_entry.entry_id)
+    assert [d.id for d in devices] == [robot_before.id]
+    assert devices[0].configuration_url == "http://192.168.1.112:8080/#robot/" + SERIAL
+    assert hass.states.get(f"sensor.{PREFIX}_battery").state == "80"
