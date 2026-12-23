@@ -1,0 +1,111 @@
+{
+  "config": {
+    "flow_title": "wire-pod ({host})",
+    "step": {
+      "user": {
+        "title": "Connect to wire-pod",
+        "description": "The address of the computer that runs wire-pod.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or name of the wire-pod server.",
+          "port": "wire-pod's web page port, usually 8080."
+        }
+      },
+      "key": {
+        "title": "Access key",
+        "description": "Make an access key on wire-pod's page: {url} (Home Assistant). It is shown once.",
+        "data": {
+          "key": "Access key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New access key",
+        "description": "The access key no longer works. Make a new one on wire-pod's page: {url} (Home Assistant).",
+        "data": {
+          "key": "Access key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or name of the wire-pod server.",
+          "port": "wire-pod's web page port, usually 8080."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't reach wire-pod. Check the address and that wire-pod is running.",
+      "invalid_auth": "The access key doesn't match."
+    },
+    "abort": {
+      "already_configured": "This wire-pod is already set up.",
+      "not_wirepod": "This doesn't look like a wire-pod server.",
+      "reauth_successful": "The new key works.",
+      "reconfigure_successful": "The address is updated.",
+      "wrong_server": "That address belongs to a different wire-pod."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": { "name": "Charging" },
+      "on_charger": { "name": "On charger" },
+      "asleep": { "name": "Asleep" },
+      "touched": { "name": "Touched" },
+      "picked_up": { "name": "Picked up" }
+    },
+    "notify": {
+      "message": { "name": "Message" },
+      "announcement": { "name": "Announcement" }
+    },
+    "select": {
+      "back_button": {
+        "name": "Back button",
+        "state": {
+          "listen": "Listen",
+          "home_assistant": "Home Assistant action",
+          "mute": "Mute",
+          "time_weather": "Time and weather"
+        }
+      },
+      "light_pack": { "name": "Back lights" }
+    },
+    "sensor": {
+      "battery": { "name": "Battery" },
+      "battery_voltage": { "name": "Battery voltage" },
+      "temperature": { "name": "Temperature" }
+    }
+  },
+  "exceptions": {
+    "not_a_robot": { "message": "Device {device_id} isn't a robot on wire-pod." },
+    "not_loaded": { "message": "wire-pod isn't connected right now." },
+    "send_failed": { "message": "wire-pod couldn't send it: {error}" },
+    "setting_failed": { "message": "wire-pod couldn't change the setting: {error}" }
+  },
+  "services": {
+    "announce": {
+      "name": "Announce",
+      "description": "Has robots announce something.",
+      "fields": {
+        "device_id": {
+          "name": "Robots",
+          "description": "The robots that announce it."
+        },
+        "message": {
+          "name": "Message",
+          "description": "What they say."
+        },
+        "urgent": {
+          "name": "Urgent",
+          "description": "Wakes a sleeping robot and interrupts what it is doing."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "asleep": { "default": "mdi:sleep-off", "state": { "on": "mdi:sleep" } },
+      "touched": { "default": "mdi:hand-back-left-off", "state": { "on": "mdi:hand-back-left" } },
+      "picked_up": { "default": "mdi:arrow-collapse-down", "state": { "on": "mdi:arrow-expand-up" } }
+    },
+    "notify": {
+      "message": { "default": "mdi:message-text" },
+      "announcement": { "default": "mdi:bullhorn" }
+    },
+    "select": {
+      "back_button": { "default": "mdi:gesture-tap-button" },
+      "light_pack": { "default": "mdi:led-strip-variant" }
+    }
+  },
+  "services": {
+    "announce": { "service": "mdi:bullhorn" }
+  }
+}

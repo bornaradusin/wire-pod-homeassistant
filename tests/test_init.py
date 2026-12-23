@@ -1,0 +1,260 @@
+"""Setup, entities, actions and live events."""
+
+from __future__ import annotations
+
+from unittest.mock import MagicMock
+
+import pytest
+
+from homeassistant.components.notify import (
+    ATTR_MESSAGE,
+    DOMAIN as NOTIFY_DOMAIN,
+    SERVICE_SEND_MESSAGE,
+)
+from homeassistant.components.select import (
+    ATTR_OPTION,
+    DOMAIN as SELECT_DOMAIN,
+    SERVICE_SELECT_OPTION,
+)
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import (
+    ATTR_DEVICE_ID,
+    ATTR_ENTITY_ID,
+    STATE_OFF,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+)
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import device_registry as dr
+
+from custom_components.wirepod.api import WirePodAuthError, WirePodError
+from custom_components.wirepod.const import DOMAIN, EVENT_BUTTON
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_capture_events,
+    async_mock_service,
+)
+
+from .conftest import SERIAL, state
+
+PREFIX = "vector_a1b2"
+
+
+async def setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_setup_and_entities(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Each robot gets its sensors, notify and select entities."""
+    await setup(hass, config_entry)
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert hass.states.get(f"sensor.{PREFIX}_battery").state == "80"
+    assert hass.states.get(f"sensor.{PREFIX}_battery_voltage").state == "4.0"
+    assert hass.states.get(f"sensor.{PREFIX}_temperature").state == "41.0"
+    assert hass.states.get(f"binary_sensor.{PREFIX}_charging").state == STATE_ON
+    assert hass.states.get(f"binary_sensor.{PREFIX}_on_charger").state == STATE_ON
+    assert hass.states.get(f"binary_sensor.{PREFIX}_asleep").state == STATE_OFF
+    assert hass.states.get(f"binary_sensor.{PREFIX}_touched").state == STATE_OFF
+    assert hass.states.get(f"binary_sensor.{PREFIX}_picked_up").state == STATE_OFF
+    assert hass.states.get(f"notify.{PREFIX}_message") is not None
+    assert hass.states.get(f"notify.{PREFIX}_announcement") is not None
+    assert hass.states.get(f"select.{PREFIX}_back_button").state == "listen"
+    assert hass.states.get(f"select.{PREFIX}_back_lights").state == "Anki"
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, SERIAL), config_entry.entry_id
+    )
+    assert device.name == "Vector-A1B2"
+    assert device.serial_number == SERIAL
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert config_entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_setup_retry_when_unreachable(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """An unreachable wire-pod is retried later."""
+    mock_client.info.side_effect = WirePodError("down")
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_setup_bad_key_starts_reauth(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A rejected key asks for a new one."""
+    mock_client.info.side_effect = WirePodAuthError("no")
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    assert config_entry.state is ConfigEntryState.SETUP_ERROR
+    flows = hass.config_entries.flow.async_progress()
+    assert any(f["context"]["source"] == "reauth" for f in flows)
+
+
+async def test_notify(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Message and announcement entities send text."""
+    await setup(hass, config_entry)
+    await hass.services.async_call(
+        NOTIFY_DOMAIN,
+        SERVICE_SEND_MESSAGE,
+        {ATTR_ENTITY_ID: f"notify.{PREFIX}_message", ATTR_MESSAGE: "Test message"},
+        blocking=True,
+    )
+    mock_client.message.assert_awaited_once_with(SERIAL, "Test message")
+    await hass.services.async_call(
+        NOTIFY_DOMAIN,
+        SERVICE_SEND_MESSAGE,
+        {
+            ATTR_ENTITY_ID: f"notify.{PREFIX}_announcement",
+            ATTR_MESSAGE: "Dinner",
+            "title": "Kitchen",
+        },
+        blocking=True,
+    )
+    mock_client.announce.assert_awaited_once_with(SERIAL, "Kitchen. Dinner", False)
+    mock_client.message.side_effect = WirePodError("busy")
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            NOTIFY_DOMAIN,
+            SERVICE_SEND_MESSAGE,
+            {ATTR_ENTITY_ID: f"notify.{PREFIX}_message", ATTR_MESSAGE: "x"},
+            blocking=True,
+        )
+
+
+async def test_announce_action(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """wirepod.announce sends to the chosen robots, with urgent."""
+    await setup(hass, config_entry)
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, SERIAL), config_entry.entry_id
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "announce",
+        {ATTR_DEVICE_ID: device.id, "message": "Door open", "urgent": True},
+        blocking=True,
+    )
+    mock_client.announce.assert_awaited_once_with(SERIAL, "Door open", True)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "announce", {ATTR_DEVICE_ID: "nope", "message": "x"}, blocking=True
+        )
+
+
+async def test_selects(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Choosing a back-button option or a light pack changes it on wire-pod."""
+    await setup(hass, config_entry)
+    await hass.services.async_call(
+        SELECT_DOMAIN,
+        SERVICE_SELECT_OPTION,
+        {ATTR_ENTITY_ID: f"select.{PREFIX}_back_button", ATTR_OPTION: "mute"},
+        blocking=True,
+    )
+    mock_client.set_settings.assert_awaited_with(SERIAL, back_button="mute")
+    await hass.services.async_call(
+        SELECT_DOMAIN,
+        SERVICE_SELECT_OPTION,
+        {ATTR_ENTITY_ID: f"select.{PREFIX}_back_lights", ATTR_OPTION: "WireOS"},
+        blocking=True,
+    )
+    mock_client.set_settings.assert_awaited_with(SERIAL, light_pack="wireos")
+    mock_client.set_settings.side_effect = WirePodError("offline")
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            SELECT_DOMAIN,
+            SERVICE_SELECT_OPTION,
+            {ATTR_ENTITY_ID: f"select.{PREFIX}_back_button", ATTR_OPTION: "listen"},
+            blocking=True,
+        )
+
+
+async def test_live_state_and_offline(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Pushed state updates entities at once; offline robots' sensors go unavailable."""
+    await setup(hass, config_entry)
+    new = state()[SERIAL] | {"picked_up": True, "battery_percent": 55}
+    await mock_client.events.queue.put(("state", {"serial": SERIAL, "state": new}))
+    await hass.async_block_till_done()
+    assert hass.states.get(f"binary_sensor.{PREFIX}_picked_up").state == STATE_ON
+    assert hass.states.get(f"sensor.{PREFIX}_battery").state == "55"
+    await mock_client.events.queue.put(
+        ("state", {"serial": SERIAL, "state": {"online": False}})
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(f"sensor.{PREFIX}_battery").state == STATE_UNAVAILABLE
+    assert hass.states.get(f"notify.{PREFIX}_message").state != STATE_UNAVAILABLE
+
+
+async def test_button_runs_action(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A back-button press runs the chosen script and fires an event."""
+    hass.states.async_set("script.lights", "off", {"friendly_name": "Lights"})
+    calls = async_mock_service(hass, "script", "turn_on")
+    events = async_capture_events(hass, EVENT_BUTTON)
+    await setup(hass, config_entry)
+    await mock_client.events.queue.put(
+        ("button", {"serial": SERIAL, "action": "script.lights"})
+    )
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+    assert calls[0].data[ATTR_ENTITY_ID] == "script.lights"
+    assert events[0].data == {"serial": SERIAL, "action": "script.lights"}
+    # anything other than a script, scene or switch is never run
+    calls_lock = async_mock_service(hass, "lock", "unlock")
+    hass.states.async_set("lock.door", "locked")
+    await mock_client.events.queue.put(
+        ("button", {"serial": SERIAL, "action": "lock.door"})
+    )
+    await hass.async_block_till_done()
+    assert calls_lock == []
+
+
+async def test_actions_pushed(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry, freezer
+) -> None:
+    """wire-pod gets the list of scripts, scenes and switches."""
+    hass.states.async_set("script.lights", "off", {"friendly_name": "Lights"})
+    hass.states.async_set("light.desk", "off", {"friendly_name": "Desk"})
+    await setup(hass, config_entry)
+    freezer.tick(3)
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    mock_client.set_actions.assert_awaited_with(
+        [{"entity_id": "script.lights", "name": "Lights"}]
+    )
+
+
+async def test_robot_removed_from_wirepod(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A robot wire-pod no longer knows is removed with its entities."""
+    await setup(hass, config_entry)
+    dev_reg = dr.async_get(hass)
+    assert dev_reg.async_get_device_by_identifier(
+        (DOMAIN, SERIAL), config_entry.entry_id
+    )
+    mock_client.robots.side_effect = None
+    mock_client.robots.return_value = []
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert (
+        dev_reg.async_get_device_by_identifier((DOMAIN, SERIAL), config_entry.entry_id)
+        is None
+    )

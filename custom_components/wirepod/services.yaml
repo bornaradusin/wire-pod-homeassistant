@@ -1,0 +1,17 @@
+announce:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: wirepod
+          multiple: true
+    message:
+      required: true
+      example: "Dinner is ready"
+      selector:
+        text:
+    urgent:
+      default: false
+      selector:
+        boolean:
