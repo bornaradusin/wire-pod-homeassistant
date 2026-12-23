@@ -1,8 +1,10 @@
 {
   "domain": "wirepod",
   "name": "wire-pod",
+  "categories": ["messaging_notifications", "sensors"],
   "codeowners": ["@bornaradusin"],
   "config_flow": true,
+  "connectivity": ["network"],
   "dependencies": [],
   "documentation": "https://github.com/bornaradusin/wire-pod-homeassistant",
   "integration_type": "hub",
