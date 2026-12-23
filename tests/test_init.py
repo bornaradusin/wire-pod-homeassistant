@@ -70,7 +70,7 @@ async def test_setup_and_entities(
     )
     assert device.name == "Vector-A1B2"
     assert device.serial_number == SERIAL
-    assert device.sw_version == "WallyOS 1.3.4 (System 1.0.5)"
+    assert device.sw_version == "WallyOS 1.3.4"
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
@@ -267,7 +267,7 @@ async def test_robot_version_updated(
     """The robot's software version follows what wire-pod reports."""
     await setup(hass, config_entry)
     updated = robots()
-    updated[0]["version"] = "WallyOS 1.3.5 (System 1.0.6)"
+    updated[0]["version"] = "WallyOS 1.3.5"
     mock_client.robots.side_effect = None
     mock_client.robots.return_value = updated
     await config_entry.runtime_data.async_refresh()
@@ -275,4 +275,4 @@ async def test_robot_version_updated(
     device = dr.async_get(hass).async_get_device_by_identifier(
         (DOMAIN, SERIAL), config_entry.entry_id
     )
-    assert device.sw_version == "WallyOS 1.3.5 (System 1.0.6)"
+    assert device.sw_version == "WallyOS 1.3.5"

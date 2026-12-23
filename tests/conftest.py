@@ -31,7 +31,7 @@ def robots() -> list[dict[str, Any]]:
             "ip": "192.168.1.50",
             "online": True,
             "wallyos": True,
-            "version": "WallyOS 1.3.4 (System 1.0.5)",
+            "version": "WallyOS 1.3.4",
             "os_version": "3.0.2.120d",
         }
     ]
