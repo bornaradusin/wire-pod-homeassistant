@@ -62,7 +62,7 @@
     },
     "notify": {
       "message": { "name": "Message" },
-      "announcement": { "name": "Announcement" }
+      "announce": { "name": "Announce" }
     },
     "select": {
       "back_button": {

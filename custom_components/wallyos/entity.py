@@ -25,7 +25,7 @@ class WirePodEntity(CoordinatorEntity[WirePodCoordinator]):
         robot = coordinator.data.robots.get(serial, {})
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, serial)},
-            name=robot.get("name") or f"Vector {serial}",
+            name=robot.get("name") or f"Vector {serial[-4:].upper()}",
             manufacturer="Anki / Digital Dream Labs",
             model="Vector",
             serial_number=serial,

@@ -1,6 +1,6 @@
 # WallyOS for Home Assistant
 
-Messages, announcements, sensors, back button and back lights for Vector robots in Home Assistant. Needs [wire-pod](https://github.com/kercre123/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
+Message, announce, sensors, back button and back lights for Vector robots in Home Assistant. Needs [wire-pod](https://github.com/kercre123/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
 
 WallyOS adds the screen messages, the back-button options, the light packs and the asleep and temperature sensors. Vectors on other firmware work too, with messages spoken aloud and the battery sensors.
 
@@ -32,7 +32,7 @@ To remove the integration, delete it under **Settings → Devices & services**, 
 | Entity | What it does |
 |---|---|
 | Message (notify) | Shows the text on his screen (WallyOS), or he says it. |
-| Announcement (notify) | He says "Announcement from Home Assistant" and the text. |
+| Announce (notify) | He says "Announcement from Home Assistant" and the text. |
 | Battery, Battery voltage | Battery level (from the voltage) and the voltage itself. |
 | Battery temperature | Battery temperature (WallyOS). |
 | CPU temperature | Temperature of the robot's processor, the hottest of its sensors (WallyOS 1.3.4 or later). |
@@ -59,6 +59,10 @@ data:
 
 `urgent` wakes a sleeping robot and doesn't wait for quiet hours.
 
+Message and Announce show the time of the last text sent, so they read "Unknown" until the first one.
+
+**Send one by hand:** in **Developer tools → Actions**, pick **Notify: Send a notification message**, choose the robot's Message or Announce entity and type the text.
+
 ### Example
 
 ```yaml
@@ -71,7 +75,7 @@ automation:
     actions:
       - action: notify.send_message
         target:
-          entity_id: notify.vector_announcement
+          entity_id: notify.vector_announce
         data:
           message: Someone is at the door
 ```
@@ -82,7 +86,7 @@ wire-pod pushes changes to Home Assistant as they happen (local push); Home Assi
 
 ## Known limits
 
-- Without WallyOS, messages and announcements are spoken, and Temperature, Asleep, the back button and the back lights aren't available.
+- Without WallyOS, messages and announcements are spoken, and the temperatures, Asleep, the back button and the back lights aren't available.
 - The robot must be on the same network as wire-pod.
 - Sensors are unavailable while the robot is off or away.
 

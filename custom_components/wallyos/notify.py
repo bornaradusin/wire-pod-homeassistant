@@ -1,4 +1,4 @@
-"""Notify entities: a message or an announcement on the robot."""
+"""Notify entities: message and announce on the robot."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ async def async_setup_entry(
     entry: WirePodConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add message and announcement entities for every robot."""
+    """Add message and announce entities for every robot."""
     coordinator = entry.runtime_data
     known: set[str] = set()
 
@@ -45,6 +45,9 @@ class WirePodNotify(WirePodEntity, NotifyEntity):
         """Set up the entity."""
         super().__init__(coordinator, serial, kind)
         self._kind = kind
+        if kind == "announcement":
+            # unique id stays "<serial>_announcement" (1.1.0); shown as "Announce"
+            self._attr_translation_key = "announce"
 
     async def async_send_message(self, message: str, title: str | None = None) -> None:
         """Send the text (with the title in front, if there is one)."""

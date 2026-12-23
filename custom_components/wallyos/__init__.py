@@ -1,4 +1,4 @@
-"""The wire-pod integration: messages, announcements, sensors and settings for Vector robots."""
+"""WallyOS: message, announce, sensors and settings for Vector robots, through wire-pod."""
 
 from __future__ import annotations
 

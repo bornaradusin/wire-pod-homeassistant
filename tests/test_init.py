@@ -26,7 +26,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from custom_components.wallyos.api import WirePodAuthError, WirePodError
 from custom_components.wallyos.const import DOMAIN, EVENT_BUTTON
@@ -71,7 +71,7 @@ async def test_setup_and_entities(
     assert hass.states.get(f"binary_sensor.{PREFIX}_touched").state == STATE_OFF
     assert hass.states.get(f"binary_sensor.{PREFIX}_picked_up").state == STATE_OFF
     assert hass.states.get(f"notify.{PREFIX}_message") is not None
-    assert hass.states.get(f"notify.{PREFIX}_announcement") is not None
+    assert hass.states.get(f"notify.{PREFIX}_announce") is not None
     assert hass.states.get(f"select.{PREFIX}_back_button").state == "listen"
     assert hass.states.get(f"select.{PREFIX}_back_lights").state == "Anki"
     device = dr.async_get(hass).async_get_device_by_identifier(
@@ -111,7 +111,7 @@ async def test_setup_bad_key_starts_reauth(
 async def test_notify(
     hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
 ) -> None:
-    """Message and announcement entities send text."""
+    """Message and announce entities send text."""
     await setup(hass, config_entry)
     await hass.services.async_call(
         NOTIFY_DOMAIN,
@@ -124,7 +124,7 @@ async def test_notify(
         NOTIFY_DOMAIN,
         SERVICE_SEND_MESSAGE,
         {
-            ATTR_ENTITY_ID: f"notify.{PREFIX}_announcement",
+            ATTR_ENTITY_ID: f"notify.{PREFIX}_announce",
             ATTR_MESSAGE: "Dinner",
             "title": "Kitchen",
         },
@@ -325,3 +325,30 @@ async def test_head_temperature_added_when_reported(
     head = hass.states.get(f"sensor.{PREFIX}_head_temperature")
     assert head.state == "38.5"
     assert head.attributes["friendly_name"] == "Vector-A1B2 Head temperature"
+
+
+async def test_announce_keeps_unique_id(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Announce keeps the 1.1.0 unique id, so existing installs keep their entity."""
+    await setup(hass, config_entry)
+    entry = er.async_get(hass).async_get(f"notify.{PREFIX}_announce")
+    assert entry.unique_id == f"{SERIAL}_announcement"
+    assert hass.states.get(entry.entity_id).attributes["friendly_name"] == (
+        "Vector-A1B2 Announce"
+    )
+
+
+async def test_device_name_fallback(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A robot without a name in wire-pod is called Vector and its serial's end."""
+    unnamed = robots()
+    unnamed[0]["name"] = ""
+    mock_client.robots.side_effect = None
+    mock_client.robots.return_value = unnamed
+    await setup(hass, config_entry)
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, SERIAL), config_entry.entry_id
+    )
+    assert device.name == "Vector 0145"
