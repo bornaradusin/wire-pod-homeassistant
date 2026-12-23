@@ -36,7 +36,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from .conftest import SERIAL, state
+from .conftest import SERIAL, robots, state
 
 PREFIX = "vector_a1b2"
 
@@ -70,6 +70,7 @@ async def test_setup_and_entities(
     )
     assert device.name == "Vector-A1B2"
     assert device.serial_number == SERIAL
+    assert device.sw_version == "WallyOS 1.3.4 (System 1.0.5)"
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
@@ -258,3 +259,20 @@ async def test_robot_removed_from_wirepod(
         dev_reg.async_get_device_by_identifier((DOMAIN, SERIAL), config_entry.entry_id)
         is None
     )
+
+
+async def test_robot_version_updated(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """The robot's software version follows what wire-pod reports."""
+    await setup(hass, config_entry)
+    updated = robots()
+    updated[0]["version"] = "WallyOS 1.3.5 (System 1.0.6)"
+    mock_client.robots.side_effect = None
+    mock_client.robots.return_value = updated
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, SERIAL), config_entry.entry_id
+    )
+    assert device.sw_version == "WallyOS 1.3.5 (System 1.0.6)"

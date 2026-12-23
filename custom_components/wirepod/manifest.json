@@ -11,6 +11,6 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/bornaradusin/wire-pod-homeassistant/issues",
   "requirements": [],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "zeroconf": ["_wirepod._tcp.local."]
 }

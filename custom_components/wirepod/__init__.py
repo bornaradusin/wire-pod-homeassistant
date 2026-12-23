@@ -102,20 +102,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: WirePodConfigEntry) -> b
     coordinator.async_start_action_tracking()
 
     @callback
-    def remove_stale_robots() -> None:
-        """Remove robots that wire-pod no longer knows."""
+    def sync_robot_devices() -> None:
+        """Remove robots that wire-pod no longer knows; keep software versions current."""
         dev_reg = dr.async_get(hass)
         hub = entry.unique_id or entry.entry_id
+        robots = coordinator.data.robots
         for device in dr.async_entries_for_config_entry(dev_reg, entry.entry_id):
             serials = {i[1] for i in device.identifiers if i[0] == DOMAIN}
-            if hub in serials or serials & set(coordinator.data.robots):
+            if hub in serials:
                 continue
-            dev_reg.async_update_device(
-                device.id, remove_config_entry_id=entry.entry_id
-            )
+            known = serials & set(robots)
+            if not known:
+                dev_reg.async_update_device(
+                    device.id, remove_config_entry_id=entry.entry_id
+                )
+                continue
+            version = robots[next(iter(known))].get("version") or None
+            if version and device.sw_version != version:
+                dev_reg.async_update_device(device.id, sw_version=version)
 
-    remove_stale_robots()
-    entry.async_on_unload(coordinator.async_add_listener(remove_stale_robots))
+    sync_robot_devices()
+    entry.async_on_unload(coordinator.async_add_listener(sync_robot_devices))
     return True
 
 

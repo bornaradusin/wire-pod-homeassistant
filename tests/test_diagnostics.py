@@ -23,3 +23,4 @@ async def test_diagnostics_redacted(
     assert "192.168.1.112" not in text
     assert "192.168.1.50" not in text
     assert diag["data"]["state"]["00e20145"]["battery_percent"] == 80
+    assert diag["data"]["robots"]["00e20145"]["os_version"] == "3.0.2.120d"

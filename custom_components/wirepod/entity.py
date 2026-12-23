@@ -29,7 +29,7 @@ class WirePodEntity(CoordinatorEntity[WirePodCoordinator]):
             manufacturer="Anki / Digital Dream Labs",
             model="Vector",
             serial_number=serial,
-            sw_version=robot.get("firmware") or None,
+            sw_version=robot.get("version") or None,
         )
 
     @property
