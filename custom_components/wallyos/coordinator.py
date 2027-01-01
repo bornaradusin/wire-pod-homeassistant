@@ -108,7 +108,14 @@ class WirePodCoordinator(DataUpdateCoordinator[WirePodData]):
             if not values.get("commands"):
                 continue
             try:
-                stats[serial] = await self.client.stats(serial)
+                fresh = await self.client.stats(serial)
+                # wire-pod keeps stats in memory only: after it restarts with the robot off, the
+                # fields come back empty, so the last known values stay
+                old = self.data.stats.get(serial, {}) if self.data else {}
+                stats[serial] = {
+                    key: old.get(key) if value is None else value
+                    for key, value in {**old, **fresh}.items()
+                }
             except WirePodAuthError:
                 raise
             except WirePodError:
