@@ -10,10 +10,20 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import WirePodAuthError, WirePodClient, WirePodError
 from .const import CONF_KEY, DEFAULT_PORT, DOMAIN
+
+# the access key is a secret: hidden while typed
+KEY_SCHEMA = vol.Schema(
+    {vol.Required(CONF_KEY): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))}
+)
 
 
 class WirePodConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -100,7 +110,7 @@ class WirePodConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="key",
-            data_schema=vol.Schema({vol.Required(CONF_KEY): str}),
+            data_schema=KEY_SCHEMA,
             errors=errors,
             description_placeholders={"url": f"http://{self._host}:{self._port}/#ha"},
         )
@@ -135,7 +145,7 @@ class WirePodConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_KEY): str}),
+            data_schema=KEY_SCHEMA,
             errors=errors,
             description_placeholders={"url": f"http://{self._host}:{self._port}/#ha"},
         )

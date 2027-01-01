@@ -1,6 +1,6 @@
 # WallyOS for Home Assistant
 
-Message, announce, control, sensors, settings and WallyOS updates for Vector robots in Home Assistant. Needs [this wire-pod build](https://github.com/bornaradusin/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
+Message, announce, control, sensors, settings and WallyOS updates for Vector robots in Home Assistant. Needs [this wire-pod build](https://github.com/bornaradusin/wire-pod) (based on kercre123's [wire-pod](https://github.com/kercre123/wire-pod)), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
 
 WallyOS adds the screen messages, the settings, the update and the asleep and temperature sensors. Vectors on other firmware work too, with messages spoken aloud and the battery sensors.
 
@@ -12,7 +12,7 @@ WallyOS adds the screen messages, the settings, the update and the asleep and te
 
 ## Requirements
 
-- [This wire-pod build](https://github.com/bornaradusin/wire-pod/wiki/Install), version 1.2.0 or later (the **Home Assistant** page in its menu)
+- [This wire-pod build](https://github.com/bornaradusin/wire-pod/wiki/Install), version 1.2.0 or later (the **Home Assistant** page in its menu); 1.5.1 or later for the command buttons, volume, eye colour, stats and camera
 - Home Assistant 2026.10 or later
 
 ## Install
