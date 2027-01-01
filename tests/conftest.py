@@ -99,8 +99,24 @@ def settings() -> dict[str, Any]:
             ],
             "custom_image": False,
         },
+        "basics": {
+            "available": True,
+            "volume": 3,
+            "eye_color": "teal",
+            "eye_colors": ["teal", "orange", "lime"],
+        },
+        "commands": ["dance", "explore", "fetch_cube", "go_home", "listen", "sleep"],
         "test_features": False,
         "version": "1.3.7",
+    }
+
+
+def stats() -> dict[str, Any]:
+    return {
+        "time_on_s": 172800,
+        "petted_s": 600,
+        "distance_m": 2500.5,
+        "wake_words": None,
     }
 
 
@@ -136,6 +152,9 @@ def mock_client() -> Generator[MagicMock]:
         side_effect=lambda serial, action="update": settings()["update"]
     )
     client.power = AsyncMock(return_value={"ok": True})
+    client.command = AsyncMock(return_value={"ok": True})
+    client.camera = AsyncMock(return_value=b"jpeg")
+    client.stats = AsyncMock(side_effect=lambda serial: stats())
     client.events = FakeEvents()
     with (
         patch("custom_components.wallyos.WirePodClient", return_value=client),

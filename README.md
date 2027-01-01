@@ -1,6 +1,6 @@
 # WallyOS for Home Assistant
 
-Message, announce, sensors, settings and WallyOS updates for Vector robots in Home Assistant. Needs [this wire-pod build](https://github.com/bornaradusin/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
+Message, announce, control, sensors, settings and WallyOS updates for Vector robots in Home Assistant. Needs [this wire-pod build](https://github.com/bornaradusin/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
 
 WallyOS adds the screen messages, the settings, the update and the asleep and temperature sensors. Vectors on other firmware work too, with messages spoken aloud and the battery sensors.
 
@@ -55,13 +55,18 @@ To remove the integration, delete it under **Settings → Devices & services**, 
 | WallyOS (update) | His WallyOS version and the newest release. **Install** starts the update: he downloads and installs it, then restarts by himself on the new version, with the progress shown. Before WallyOS 1.3.7 it only shows the versions; he updates by himself overnight. |
 | Scan lines (select) | Off, Faint, Light or Normal (WallyOS 1.3.7, wire-pod 1.2.6). |
 | Face overlay (select), Face overlay opacity | A picture inside his eyes and how strongly it shows. Your own picture appears once it is uploaded on wire-pod's robot page (WallyOS 1.3.7, wire-pod 1.2.6). |
+| Explore, Dance, Fetch cube, Go to charger, Go to sleep, Listen (buttons) | The same as asking him out loud, like the buttons on wire-pod's robot page. |
+| Volume | 0 (mute) to 5. |
+| Eye colour (select) | The seven colours he comes with. Custom shows while wire-pod's page set a colour of your own. |
+| Camera | A picture from his camera. Off until you enable the entity: a dashboard that shows it keeps switching his camera on. |
+| Time switched on, Time petted, Distance driven, Wake word reactions | His lifetime statistics, refreshed about every half hour. They stay while he is off. |
 | Test features (switch) | Shows the Test features section on wire-pod's robot page. |
 
 The Home Assistant action for the back button is chosen on wire-pod's robot page (Button & lights). wire-pod lists your scripts, scenes and switches; a press runs the script or scene, or toggles the switch. Each press also fires the event `wallyos_button_pressed` with the robot's serial, for your own automations.
 
 The colours and patterns for **Custom** are set on wire-pod's robot page.
 
-Settings appear only for robots that have them. Restart, Power off, the update's Install and the WallyOS update entity need wire-pod 1.2.6 or later (1.2.7 recommended). The settings are read from what wire-pod already knows; Home Assistant talks to the robot only when you change one or press a button.
+Settings appear only for robots that have them. Restart, Power off, the update's Install and the WallyOS update entity need wire-pod 1.2.6 or later (1.2.7 recommended). The buttons from Explore to Listen, Volume, Eye colour, Camera and the lifetime statistics work on any Vector, WallyOS or not, and need a wire-pod that offers them. The settings are read from what wire-pod already knows; the robot itself is asked only when you change one, press a button, look through his camera, or for his statistics, at most every half hour.
 
 ### Action: wallyos.announce
 

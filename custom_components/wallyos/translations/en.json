@@ -62,14 +62,24 @@
     },
     "button": {
       "restart": { "name": "Restart" },
-      "power_off": { "name": "Power off" }
+      "power_off": { "name": "Power off" },
+      "explore": { "name": "Explore" },
+      "dance": { "name": "Dance" },
+      "fetch_cube": { "name": "Fetch cube" },
+      "go_home": { "name": "Go to charger" },
+      "sleep": { "name": "Go to sleep" },
+      "listen": { "name": "Listen" }
+    },
+    "camera": {
+      "camera": { "name": "Camera" }
     },
     "notify": {
       "message": { "name": "Message" },
       "announce": { "name": "Announce" }
     },
     "number": {
-      "overlay_opacity": { "name": "Face overlay opacity" }
+      "overlay_opacity": { "name": "Face overlay opacity" },
+      "volume": { "name": "Volume" }
     },
     "select": {
       "back_button": {
@@ -91,7 +101,20 @@
           "normal": "Normal"
         }
       },
-      "face_overlay": { "name": "Face overlay" }
+      "face_overlay": { "name": "Face overlay" },
+      "eye_color": {
+        "name": "Eye colour",
+        "state": {
+          "teal": "Teal",
+          "orange": "Orange",
+          "yellow": "Yellow",
+          "lime": "Lime",
+          "sapphire": "Sapphire",
+          "purple": "Purple",
+          "green": "Green",
+          "custom": "Custom"
+        }
+      }
     },
     "sensor": {
       "battery": { "name": "Battery" },
@@ -102,7 +125,11 @@
       "battery_voltage": { "name": "Battery voltage" },
       "battery_temperature": { "name": "Battery temperature" },
       "cpu_temperature": { "name": "CPU temperature" },
-      "head_temperature": { "name": "Head temperature" }
+      "head_temperature": { "name": "Head temperature" },
+      "time_on": { "name": "Time switched on" },
+      "petted": { "name": "Time petted" },
+      "distance": { "name": "Distance driven" },
+      "wake_words": { "name": "Wake word reactions" }
     },
     "switch": {
       "habitat": { "name": "Habitat mode" },
@@ -122,6 +149,7 @@
     "not_loaded": { "message": "wire-pod isn't connected right now." },
     "send_failed": { "message": "wire-pod couldn't send it: {error}" },
     "setting_failed": { "message": "wire-pod couldn't change the setting: {error}" },
+    "command_failed": { "message": "He couldn't do that: {error}" },
     "power_failed": { "message": "wire-pod couldn't reach the robot: {error}" },
     "update_failed": { "message": "wire-pod couldn't start the update: {error}" }
   },

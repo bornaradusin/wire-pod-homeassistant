@@ -1,10 +1,17 @@
 {
   "entity": {
+    "camera": {
+      "camera": { "default": "mdi:camera" }
+    },
     "sensor": {
       "battery_status": {
         "default": "mdi:battery-medium",
         "state": { "full": "mdi:battery", "charging": "mdi:battery-charging", "low": "mdi:battery-alert" }
-      }
+      },
+      "time_on": { "default": "mdi:timer-outline" },
+      "petted": { "default": "mdi:hand-heart-outline" },
+      "distance": { "default": "mdi:map-marker-distance" },
+      "wake_words": { "default": "mdi:account-voice" }
     },
     "binary_sensor": {
       "asleep": { "default": "mdi:sleep-off", "state": { "on": "mdi:sleep" } },
@@ -16,16 +23,24 @@
       "announcement": { "default": "mdi:bullhorn" }
     },
     "button": {
-      "power_off": { "default": "mdi:power" }
+      "power_off": { "default": "mdi:power" },
+      "explore": { "default": "mdi:compass-outline" },
+      "dance": { "default": "mdi:music-note" },
+      "fetch_cube": { "default": "mdi:cube-outline" },
+      "go_home": { "default": "mdi:home-import-outline" },
+      "sleep": { "default": "mdi:sleep" },
+      "listen": { "default": "mdi:account-voice" }
     },
     "number": {
-      "overlay_opacity": { "default": "mdi:circle-opacity" }
+      "overlay_opacity": { "default": "mdi:circle-opacity" },
+      "volume": { "default": "mdi:volume-high" }
     },
     "select": {
       "back_button": { "default": "mdi:gesture-tap-button" },
       "light_pack": { "default": "mdi:led-strip-variant" },
       "scanlines": { "default": "mdi:view-headline" },
-      "face_overlay": { "default": "mdi:image-filter-center-focus" }
+      "face_overlay": { "default": "mdi:image-filter-center-focus" },
+      "eye_color": { "default": "mdi:eye" }
     },
     "switch": {
       "habitat": { "default": "mdi:home-outline", "state": { "on": "mdi:home" } },

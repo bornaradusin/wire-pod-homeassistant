@@ -32,6 +32,7 @@ class WirePodData:
     robots: dict[str, dict[str, Any]] = field(default_factory=dict)
     state: dict[str, dict[str, Any]] = field(default_factory=dict)
     settings: dict[str, dict[str, Any]] = field(default_factory=dict)
+    stats: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 type WirePodConfigEntry = ConfigEntry[WirePodCoordinator]
@@ -86,13 +87,34 @@ class WirePodCoordinator(DataUpdateCoordinator[WirePodData]):
                 except WirePodError:
                     if self.data and robot["serial"] in self.data.settings:
                         settings[robot["serial"]] = self.data.settings[robot["serial"]]
+            stats = await self._async_stats(settings)
         except WirePodAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except WirePodError as err:
             raise UpdateFailed(f"wire-pod isn't reachable: {err}") from err
         return WirePodData(
-            robots={r["serial"]: r for r in robots}, state=state, settings=settings
+            robots={r["serial"]: r for r in robots},
+            state=state,
+            settings=settings,
+            stats=stats,
         )
+
+    async def _async_stats(
+        self, settings: dict[str, dict[str, Any]]
+    ) -> dict[str, dict[str, Any]]:
+        """Lifetime statistics, from wire-pods that have them (they list commands too)."""
+        stats: dict[str, dict[str, Any]] = {}
+        for serial, values in settings.items():
+            if not values.get("commands"):
+                continue
+            try:
+                stats[serial] = await self.client.stats(serial)
+            except WirePodAuthError:
+                raise
+            except WirePodError:
+                if self.data and serial in self.data.stats:
+                    stats[serial] = self.data.stats[serial]
+        return stats
 
     # ---- live events ----
 

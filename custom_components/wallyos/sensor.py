@@ -1,4 +1,4 @@
-"""Battery, battery status, voltage, battery temperature and CPU temperature sensors."""
+"""Battery, temperature and lifetime sensors."""
 
 from __future__ import annotations
 
@@ -12,7 +12,14 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfTemperature
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfElectricPotential,
+    UnitOfLength,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -103,6 +110,35 @@ SENSORS = (
 )
 
 
+# lifetime statistics; the key is the one in wire-pod's answer
+STATS = (
+    SensorEntityDescription(
+        key="time_on_s",
+        translation_key="time_on",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.DAYS,
+        suggested_display_precision=1,
+    ),
+    SensorEntityDescription(
+        key="petted_s",
+        translation_key="petted",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+    ),
+    SensorEntityDescription(
+        key="distance_m",
+        translation_key="distance",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.METERS,
+        suggested_display_precision=0,
+    ),
+    SensorEntityDescription(key="wake_words", translation_key="wake_words"),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: WirePodConfigEntry,
@@ -114,7 +150,7 @@ async def async_setup_entry(
 
     @callback
     def add_new() -> None:
-        new: list[WirePodSensor] = []
+        new: list[SensorEntity] = []
         for serial in coordinator.data.robots:
             state = coordinator.data.state.get(serial, {})
             for d in SENSORS:
@@ -124,6 +160,12 @@ async def async_setup_entry(
                     continue
                 known.add((serial, d.key))
                 new.append(WirePodSensor(coordinator, serial, d))
+            stats = coordinator.data.stats.get(serial, {})
+            for stat in STATS:
+                if (serial, stat.key) in known or stats.get(stat.key) is None:
+                    continue
+                known.add((serial, stat.key))
+                new.append(StatSensor(coordinator, serial, stat))
         if new:
             async_add_entities(new)
 
@@ -162,3 +204,27 @@ class WirePodSensor(WirePodEntity, SensorEntity):
     def native_value(self) -> Any:
         """The value."""
         return self.entity_description.value(self.robot_state)
+
+
+class StatSensor(WirePodEntity, SensorEntity):
+    """A lifetime statistic. It stays readable while the robot is off."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    def __init__(
+        self,
+        coordinator: WirePodCoordinator,
+        serial: str,
+        description: SensorEntityDescription,
+    ) -> None:
+        """Set up the sensor."""
+        super().__init__(coordinator, serial, description.translation_key or "")
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> float | None:
+        """The value."""
+        return self.coordinator.data.stats.get(self.serial, {}).get(
+            self.entity_description.key
+        )

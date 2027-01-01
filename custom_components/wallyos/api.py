@@ -30,7 +30,12 @@ class WirePodClient:
         self._headers = {"Authorization": f"Bearer {key}"}
 
     async def _request(
-        self, method: str, path: str, data: dict[str, Any] | None = None
+        self,
+        method: str,
+        path: str,
+        data: dict[str, Any] | None = None,
+        *,
+        raw: bool = False,
     ) -> Any:
         try:
             async with self._session.request(
@@ -44,6 +49,8 @@ class WirePodClient:
                     raise WirePodAuthError(await _error_text(resp))
                 if resp.status >= 400:
                     raise WirePodError(await _error_text(resp))
+                if raw:
+                    return await resp.read()
                 return await resp.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, json.JSONDecodeError) as err:
             raise WirePodError(str(err) or type(err).__name__) from err
@@ -79,6 +86,20 @@ class WirePodClient:
         return await self._request(
             "POST", "power", {"serial": serial, "action": action}
         )
+
+    async def command(self, serial: str, command: str) -> dict[str, Any]:
+        """Send one of the commands wire-pod lists in the robot's settings."""
+        return await self._request(
+            "POST", "command", {"serial": serial, "command": command}
+        )
+
+    async def camera(self, serial: str) -> bytes:
+        """Return one picture (JPEG) from a robot's camera."""
+        return await self._request("GET", f"camera?serial={serial}", raw=True)
+
+    async def stats(self, serial: str) -> dict[str, Any]:
+        """Return a robot's lifetime statistics."""
+        return await self._request("GET", f"stats?serial={serial}")
 
     async def message(self, serial: str, text: str) -> dict[str, Any]:
         """Send a message to a robot."""

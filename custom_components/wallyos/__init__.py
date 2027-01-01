@@ -19,6 +19,7 @@ from .coordinator import WirePodConfigEntry, WirePodCoordinator
 PLATFORMS = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.CAMERA,
     Platform.NOTIFY,
     Platform.NUMBER,
     Platform.SELECT,

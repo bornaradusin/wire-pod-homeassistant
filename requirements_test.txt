@@ -1,1 +1,3 @@
 pytest-homeassistant-custom-component
+# the camera platform imports it
+PyTurboJPEG

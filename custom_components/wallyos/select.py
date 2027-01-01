@@ -1,4 +1,4 @@
-"""Back button, back lights, scan lines and face overlay."""
+"""Back button, back lights, scan lines, face overlay and eye colour."""
 
 from __future__ import annotations
 
@@ -29,6 +29,11 @@ def _has_overlay(settings: dict[str, Any]) -> bool:
     return bool(face.get("overlay_available") and face.get("overlays"))
 
 
+def _has_eye_colors(settings: dict[str, Any]) -> bool:
+    basics = section(settings, "basics")
+    return bool(basics.get("available") and basics.get("eye_colors"))
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: WirePodConfigEntry,
@@ -43,6 +48,7 @@ async def async_setup_entry(
             "light_pack": (_has_options("light_pack"), LightPackSelect),
             "scanlines": (_has_scanlines, ScanlinesSelect),
             "face_overlay": (_has_overlay, FaceOverlaySelect),
+            "eye_color": (_has_eye_colors, EyeColorSelect),
         },
     )
 
@@ -146,3 +152,24 @@ class FaceOverlaySelect(_NamedSelect):
 
     async def _save_id(self, value: str) -> None:
         await self.async_save(face_overlay=value)
+
+
+class EyeColorSelect(WirePodSettingEntity, SelectEntity):
+    """The colour of his eyes; "custom" shows only while wire-pod's page set one."""
+
+    @property
+    def options(self) -> list[str]:
+        """The colours he comes with."""
+        basics = section(self.settings, "basics")
+        custom = ["custom"] if basics.get("eye_color") == "custom" else []
+        return [*basics.get("eye_colors", []), *custom]
+
+    @property
+    def current_option(self) -> str | None:
+        """The current colour."""
+        return section(self.settings, "basics").get("eye_color") or None
+
+    async def async_select_option(self, option: str) -> None:
+        """Change it."""
+        if option != self.current_option:
+            await self.async_save(eye_color=option)

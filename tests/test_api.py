@@ -24,7 +24,9 @@ async def test_calls(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -
     aioclient_mock.get(f"{URL}/robots", json={"robots": [{"serial": "00e20145"}]})
     aioclient_mock.get(f"{URL}/state", json={"robots": {"00e20145": {"online": True}}})
     aioclient_mock.get(f"{URL}/settings?serial=00e20145", json={"light_pack": {}})
-    for p in ("settings", "message", "announce", "actions"):
+    aioclient_mock.get(f"{URL}/stats?serial=00e20145", json={"time_on_s": 60})
+    aioclient_mock.get(f"{URL}/camera?serial=00e20145", content=b"\xff\xd8")
+    for p in ("settings", "message", "announce", "actions", "command"):
         aioclient_mock.post(f"{URL}/{p}", json={"ok": True})
     c = client(hass)
     assert (await c.info())["id"] == "abc"
@@ -34,6 +36,9 @@ async def test_calls(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -
     await c.set_settings("00e20145", light_pack="anki")
     await c.message("00e20145", "Hi")
     await c.announce("00e20145", "Door", True)
+    assert (await c.stats("00e20145"))["time_on_s"] == 60
+    assert await c.camera("00e20145") == b"\xff\xd8"
+    await c.command("00e20145", "dance")
     await c.set_actions([{"entity_id": "script.a", "name": "A"}])
     calls = {str(call[1]): call for call in aioclient_mock.mock_calls}
     assert calls[f"{URL}/announce"][2] == {
@@ -41,6 +46,7 @@ async def test_calls(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -
         "text": "Door",
         "urgent": True,
     }
+    assert calls[f"{URL}/command"][2] == {"serial": "00e20145", "command": "dance"}
     assert calls[f"{URL}/settings"][2] == {"serial": "00e20145", "light_pack": "anki"}
     assert all(
         call[3]["Authorization"] == "Bearer wp_key"
